@@ -156,6 +156,12 @@ function bindControls(): void {
     input.rightHeld = vals.includes('right');
   };
   el.canvas.addEventListener('pointerdown', (ev) => {
+    if (state.mode === 'attract' && !leaderboardOpen && !skinsOpen && !adLock) {
+      audio.unlock();
+      startLevel(saveData.currentLevel);
+      launchBall(state);
+      return;
+    }
     if (state.mode !== 'playing' || state.paused || leaderboardOpen || skinsOpen || adLock) return;
     audio.unlock();
     if (state.awaitingLaunch) { launchBall(state); return; }
@@ -194,8 +200,22 @@ function bindButtons(): void {
   el.btnMultiball.addEventListener('click', () => void triggerBooster('multiball'));
   el.btnFireball.addEventListener('click', () => void triggerBooster('fireball'));
   el.btnShield.addEventListener('click', () => void triggerBooster('shield'));
-  el.btnNextLevel.addEventListener('click', () => startLevel(state.level + 1));
-  el.btnRetry.addEventListener('click', () => startLevel(state.level));
+  el.btnNextLevel.addEventListener('click', async () => {
+    if (adLock) return;
+    const nextLvl = state.level + 1;
+    adLock = true;
+    await platform.showInterstitial();
+    adLock = false;
+    startLevel(nextLvl);
+  });
+  el.btnRetry.addEventListener('click', async () => {
+    if (adLock) return;
+    const curLvl = state.level;
+    adLock = true;
+    await platform.showInterstitial();
+    adLock = false;
+    startLevel(curLvl);
+  });
   el.btnClearDouble.addEventListener('click', () => void handleDoubleCoins());
   el.btnSumDouble.addEventListener('click', () => void handleDoubleCoins());
   el.btnReviveAd.addEventListener('click', async () => {

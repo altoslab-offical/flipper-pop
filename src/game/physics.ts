@@ -65,7 +65,7 @@ export function createFlipperState(
     awaitingLaunch: true,
     aimAngle: -Math.PI / 2,
     fireballTimer: 0,
-    shieldTimer: 0,
+    shieldTimer: mode === 'playing' && spec.level <= 2 ? 6 : 0,
     idleSinceHit: 0,
     nextEntityId: 10,
     score: 0,
@@ -174,6 +174,12 @@ function damageBlock(state: FlipperState, blockIdx: number, dmg: number): void {
       state.feedbackText = `Combo x${state.combo}!`;
       state.feedbackKind = 'match';
       state.feedbackTimer = 0.85;
+    }
+    if (state.combo === 15 && state.ballsLeft < 3) {
+      state.ballsLeft += 1;
+      state.feedbackText = '+1 Bonus Ball!';
+      state.feedbackKind = 'boost';
+      state.feedbackTimer = 1.25;
     }
   }
   state.events.push({ kind: 'block_hit', x: b.x + b.w / 2, y: b.y + b.h / 2, color: b.color, combo: state.combo, broken });
