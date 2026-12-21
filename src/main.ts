@@ -9,12 +9,13 @@ import {
   createFlipperState,
   declineRevive,
   doubleEarnedCoins,
+  getMissionRank,
   launchBall,
   stepPhysics,
 } from './game/physics';
 import type { BallSkinId, BoostKind, FlipperInput, FlipperState } from './game/types';
 import { createPlatformAdapter, defaultSavePayload, type FlipperSavePayload, type RewardPlacement } from './platform/adapter';
-import { PinballRenderer } from './render/pinballRenderer';
+import { type CameraPreset, PinballRenderer } from './render/pinballRenderer';
 import { queryHudElements, renderBallSkinsList, renderFullLeaderboard, syncHud, syncLeaderboardWidgets } from './ui/hud';
 import { populateClearOverlay, populateReviveOverlay, populateSummaryOverlay, runMockAdOverlay, showOverlayCard } from './ui/overlays';
 
@@ -36,6 +37,7 @@ let adLock = false;
 let reviveCountdownMs = 0;
 let reviveHovered = false;
 let lastClockTick = 0;
+let recordMode = false;
 
 const platform = createPlatformAdapter(undefined, {
   onMockAd: (_kind, placement) => runMockAdOverlay(el, ALL_CARDS, placement, refreshOverlays),
@@ -258,6 +260,7 @@ function bindButtons(): void {
 
 let lastTs = 0;
 function loop(ts: number): void {
+  if (recordMode) return;
   const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
   lastTs = ts;
   if (ts - lastClockTick >= 1000) {
@@ -341,6 +344,55 @@ async function boot(): Promise<void> {
     leaderboardOpen = false; skinsOpen = false;
     state = createFlipperState('attract', saveData.currentLevel, { ballSkin: saveData.activeBallSkin });
     refreshOverlays(); syncLeaderboardWidgets(el, saveData, getDailyDateKey()); syncHud(el, state, saveData, audio.isUserMuted(), adLock);
+  },
+  setCamera(preset: CameraPreset, progress = 0) {
+    renderer.setCameraPreset(preset, progress);
+    renderer.render(state, 0.016, 1.0);
+  },
+};
+
+(window as unknown as { __FLIPPER_DIRECTOR__: unknown }).__FLIPPER_DIRECTOR__ = {
+  enableRecordMode() { recordMode = true; },
+  startDemo(level = 1) {
+    leaderboardOpen = false; skinsOpen = false; adLock = false;
+    state = createFlipperState('playing', level, { ballSkin: 'chrome' });
+    state.shieldTimer = 0;
+    refreshOverlays(); syncHud(el, state, saveData, true, false);
+    renderer.render(state, 0.016, 0);
+  },
+  launchNow() { launchBall(state); },
+  triggerBoost(kind: BoostKind) {
+    if (kind === 'multiball') applyMultiball(state);
+    else if (kind === 'fireball') applyFireball(state);
+    else applyShield(state);
+  },
+  setBallState(idx: number, x: number, y: number, vx: number, vy: number) {
+    const b = state.balls[idx];
+    if (!b) return;
+    b.x = x; b.y = y; b.vx = vx; b.vy = vy; b.alive = true;
+    state.awaitingLaunch = false;
+  },
+  stepFrame(dt: number, leftHeld: boolean, rightHeld: boolean, preset: CameraPreset, camT: number, nowSec: number) {
+    stepPhysics(state, dt, { leftHeld, rightHeld }, nowSec);
+    const batch = state.events.splice(0, state.events.length);
+    for (const ev of batch) {
+      if (ev.kind === 'block_hit' && ev.broken) renderer.emitBlockBurst(ev.x, ev.y, ev.color);
+      else if (ev.kind === 'bumper_hit' || ev.kind === 'slingshot_hit' || ev.kind === 'helper_hit') renderer.emitSpark(ev.x, ev.y);
+    }
+    renderer.setCameraPreset(preset, camT);
+    renderer.render(state, dt, nowSec);
+    syncHud(el, state, saveData, true, false);
+    return {
+      events: batch,
+      score: state.score,
+      combo: state.maxCombo,
+      balls: state.balls.length,
+      brokenBlocks: state.brokenBlocks,
+      totalBlocks: state.totalBlocks,
+      multiplier: state.scoreMultiplier,
+      rank: getMissionRank(state.score),
+      rightFlipper: renderer.getFlipperScreenPos('right'),
+    };
   },
 };
 

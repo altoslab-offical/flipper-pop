@@ -17,7 +17,7 @@ export function applyMultiball(state: FlipperState): boolean {
     });
   }
   if (state.awaitingLaunch) launchBall(state);
-  state.feedbackText = 'Multiball x3';
+  state.feedbackText = 'Multiball ×3';
   state.feedbackKind = 'boost';
   state.feedbackTimer = 1.1;
   state.events.push({ kind: 'boost', boost: 'multiball' });
@@ -35,7 +35,7 @@ export function applyFireball(state: FlipperState): boolean {
 
 export function applyShield(state: FlipperState): boolean {
   state.shieldTimer = 10;
-  state.feedbackText = 'Drain Shield 10s';
+  state.feedbackText = 'Ball Save 10s';
   state.feedbackKind = 'boost';
   state.feedbackTimer = 1.1;
   state.events.push({ kind: 'boost', boost: 'shield' });

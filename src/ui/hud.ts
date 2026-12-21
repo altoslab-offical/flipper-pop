@@ -6,7 +6,7 @@ import {
   getRegionSpec,
   REGIONS,
 } from '../game/leaderboard';
-import { getClearPercent } from '../game/physics';
+import { getClearPercent, getMissionRank } from '../game/physics';
 import type { BallSkinId, FlipperState } from '../game/types';
 import type { FlipperSavePayload } from '../platform/adapter';
 
@@ -35,6 +35,8 @@ export interface HudElements {
   btnMute: HTMLButtonElement;
   feedbackToast: HTMLElement;
   sideControls: HTMLElement;
+  sideRank: HTMLElement;
+  sideMult: HTMLElement;
   sideScore: HTMLElement;
   sideCombo: HTMLElement;
   sideLb: HTMLElement;
@@ -130,6 +132,8 @@ export function queryHudElements(): HudElements {
     btnMute: getEl<HTMLButtonElement>('btn-mute'),
     feedbackToast: getEl('feedback-toast'),
     sideControls: getEl('desktop-side-controls'),
+    sideRank: getEl('side-rank'),
+    sideMult: getEl('side-mult'),
     sideScore: getEl('side-score'),
     sideCombo: getEl('side-combo'),
     sideLb: getEl('desktop-side-lb'),
@@ -236,7 +240,7 @@ export function syncLeaderboardWidgets(el: HudElements, saveData: FlipperSavePay
   lb.entries.slice(0, 5).forEach((entry) => {
     const row = document.createElement('div');
     row.className = `side-lb-row${entry.isPlayerRegion ? ' is-mine' : ''}`;
-    row.innerHTML = `<span>#${entry.rank}</span><span>${entry.region.code} · ${entry.region.name}</span><strong>${entry.clears} clr</strong>`;
+    row.innerHTML = `<span>#${entry.rank}</span><span>${entry.region.code} · ${entry.region.name}</span><strong>${entry.clears} clears</strong>`;
     el.sideLbRows.appendChild(row);
   });
 }
@@ -280,12 +284,15 @@ export function syncHud(el: HudElements, state: FlipperState, saveData: FlipperS
   el.btnPlayLabel.textContent = `Play Level ${saveData.currentLevel}`;
 
   const pct = getClearPercent(state);
-  el.hudStageName.textContent = `Lv ${state.level} · ${state.levelName}`;
-  el.hudMobScore.textContent = `Score ${state.score.toLocaleString('en-US')} · x${Math.max(1, state.maxCombo)}`;
+  const rank = getMissionRank(state.score);
+  el.hudStageName.textContent = `Lv ${state.level} · ${rank} · Table ×${state.scoreMultiplier}`;
+  el.hudMobScore.textContent = `Score ${state.score.toLocaleString('en-US')}`;
   el.hudPct.textContent = `${pct}%`;
   el.hudProgressFill.style.width = `${pct}%`;
+  el.sideRank.textContent = rank;
+  el.sideMult.textContent = `×${state.scoreMultiplier}`;
   el.sideScore.textContent = state.score.toLocaleString('en-US');
-  el.sideCombo.textContent = `x${Math.max(1, state.maxCombo)}`;
+  el.sideCombo.textContent = `×${Math.max(1, state.maxCombo)}`;
 
   el.btnMute.classList.toggle('is-muted', muted);
   el.btnMute.innerHTML = muted ? ICON_SOUND_OFF : ICON_SOUND_ON;

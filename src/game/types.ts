@@ -84,6 +84,17 @@ export interface Flipper {
   angularVel: number;
 }
 
+export interface Slingshot {
+  side: 'left' | 'right';
+  ax: number;
+  ay: number;
+  bx: number;
+  by: number;
+  kickX: number;
+  kickY: number;
+  flash: number;
+}
+
 export interface FlipperInput {
   leftHeld: boolean;
   rightHeld: boolean;
@@ -94,6 +105,9 @@ export type FlipperEvent =
   | { kind: 'flip'; side: 'left' | 'right' }
   | { kind: 'block_hit'; x: number; y: number; color: BlockColor; combo: number; broken: boolean }
   | { kind: 'bumper_hit'; x: number; y: number }
+  | { kind: 'slingshot_hit'; x: number; y: number; side: 'left' | 'right' }
+  | { kind: 'rollover_hit'; index: number; x: number; y: number }
+  | { kind: 'multiplier_up'; mult: number }
   | { kind: 'helper_hit'; kindType: HelperKind; x: number; y: number }
   | { kind: 'shield_bounce'; x: number; y: number }
   | { kind: 'drain'; ballsLeft: number }
@@ -124,6 +138,11 @@ export interface FlipperState {
   totalBlocks: number;
   brokenBlocks: number;
   bumpers: Bumper[];
+  slingshots: [Slingshot, Slingshot];
+  rolloverLanes: [boolean, boolean, boolean];
+  rolloverCooldowns: [number, number, number];
+  scoreMultiplier: 1 | 2 | 4 | 8;
+  plungerRecoil: number;
   helpers: HelperNode[];
   balls: Pinball[];
   darts: DartProjectile[];

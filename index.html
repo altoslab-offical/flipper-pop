@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d7fd6' stroke='%231e3a5f' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff70b8' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='13.5' cy='13.5' r='2.5' fill='%23fff'/%3E%3C/svg%3E" />
-    <title>Flipper Pop — Pixel Pinball Arcade</title>
+    <title>Flipper Pop 3D — Space Cadet Pinball</title>
   </head>
   <body>
     <div id="app" class="viewport-root">
@@ -56,13 +56,14 @@
       <!-- Desktop Sidebars (Balanced 3-Column Frame >= 1024px) -->
       <aside id="desktop-side-controls" class="desktop-wing desktop-wing--left hidden" aria-label="Controls guide">
         <span class="wing-title">Arcade Controls</span>
-        <div class="ctrl-row"><kbd>A</kbd><span>Left Flipper</span></div>
-        <div class="ctrl-row"><kbd>D</kbd><span>Right Flipper</span></div>
+        <div class="ctrl-row"><kbd>A / D</kbd><span>Flippers</span></div>
         <div class="ctrl-row"><kbd>Space</kbd><span>Launch Ball</span></div>
         <div class="ctrl-row"><kbd>1-3</kbd><span>Boosters</span></div>
         <div class="wing-divider"></div>
+        <div class="wing-stat"><span>Rank</span><strong id="side-rank">Cadet</strong></div>
+        <div class="wing-stat"><span>Multiplier</span><strong id="side-mult">×1</strong></div>
         <div class="wing-stat"><span>Score</span><strong id="side-score">0</strong></div>
-        <div class="wing-stat"><span>Best Combo</span><strong id="side-combo">x1</strong></div>
+        <div class="wing-stat"><span>Best Combo</span><strong id="side-combo">×1</strong></div>
       </aside>
 
       <aside id="desktop-side-lb" class="desktop-wing desktop-wing--right hidden" aria-label="Live Region Race">
@@ -77,7 +78,7 @@
       <!-- Attract Mode -->
       <div id="attract-top" class="attract-top" aria-label="Flipper Pop title">
         <div class="emblem-crest">
-          <h1 class="brand-title">FLIPPER POP</h1>
+          <h1 class="brand-title">FLIPPER POP 3D</h1>
           <div class="emblem-meta">
             <span id="attract-rate-pill" class="scarcity-pill">3.1% CLEAR TODAY</span>
             <span id="attract-reset-timer" class="reset-pill">Resets 12:00:00</span>
@@ -107,7 +108,7 @@
         <button id="btn-multiball" class="booster-btn booster-btn--sky" type="button" title="Spawn 2 extra pinballs (Key 1)">
           <span class="booster-key" aria-hidden="true">1</span>
           <span class="booster-text">
-            <span class="booster-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7" cy="15" r="4"/><circle cx="17" cy="15" r="4"/><circle cx="12" cy="7" r="4"/></svg>x3 Balls</span>
+            <span class="booster-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7" cy="15" r="4"/><circle cx="17" cy="15" r="4"/><circle cx="12" cy="7" r="4"/></svg>×3 Balls</span>
             <span id="badge-multiball" class="booster-badge is-free">1 free</span>
           </span>
         </button>
@@ -144,7 +145,7 @@
               <span class="ad-chip-high"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>AD</span>
               <span>+2 Balls &amp; Shield</span>
             </button>
-            <button id="btn-revive-skip" class="btn-ghost-wood btn-full" type="button">Give up</button>
+            <button id="btn-revive-skip" class="btn-ghost-wood btn-full" type="button">Give Up</button>
           </div>
         </section>
 
@@ -167,7 +168,7 @@
           <div class="card-actions">
             <button id="btn-clear-double" class="toy-btn toy-btn--gold btn-full" type="button">
               <span class="ad-chip-high"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>AD</span>
-              <span>2x Coins Bonus</span>
+              <span>×2 Coins Bonus</span>
             </button>
             <button id="btn-next-level" class="toy-btn toy-btn--emerald btn-full" type="button">Next Mosaic</button>
           </div>
@@ -186,7 +187,7 @@
           <div class="card-actions">
             <button id="btn-sum-double" class="toy-btn toy-btn--gold btn-full" type="button">
               <span class="ad-chip-high"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>AD</span>
-              <span>2x Coins Bonus</span>
+              <span>×2 Coins Bonus</span>
             </button>
             <button id="btn-retry" class="toy-btn toy-btn--emerald btn-full" type="button">Try Again</button>
             <button id="btn-sum-ranks" class="btn-ghost-wood btn-full" type="button">View Region Leaderboard</button>

@@ -72,13 +72,13 @@ export function populateClearOverlay(
   const gap = above ? `${Math.max(1, above.clears - (myEntry?.clears ?? 0))} clears behind #${above.rank} ${above.region.name}` : 'Leading today!';
   el.clearTitle.textContent = `Level ${state.level} Clear`;
   el.clearHook.textContent = `Next: ${nextSpec.name} · ${nextSpec.tag}`;
-  el.clearRegionBadge.textContent = `+1 for ${myRegion.name} (#${lb.playerRegionRank}) · ${gap}`;
+  el.clearRegionBadge.textContent = `+1 for ${myRegion.name} (#${lb.playerRegionRank})\n${gap}`;
   el.clearPixels.textContent = String(state.brokenBlocks);
-  el.clearCombo.textContent = `x${Math.max(1, state.maxCombo)}`;
+  el.clearCombo.textContent = `×${Math.max(1, state.maxCombo)}`;
   el.clearScore.textContent = state.score.toLocaleString('en-US');
   el.clearCoins.textContent = `+${state.coinsEarned}`;
   el.btnClearDouble.disabled = state.coinsDoubled || adLock;
-  el.btnClearDouble.innerHTML = state.coinsDoubled ? '<span>2x Coins Claimed</span>' : `${AD_CHIP_HTML}<span>2x Coins Bonus</span>`;
+  el.btnClearDouble.innerHTML = state.coinsDoubled ? '<span>×2 Coins Claimed</span>' : `${AD_CHIP_HTML}<span>×2 Coins Bonus</span>`;
 }
 
 export function populateSummaryOverlay(
@@ -95,5 +95,5 @@ export function populateSummaryOverlay(
   el.sumPixels.textContent = String(state.brokenBlocks);
   el.sumCoins.textContent = `+${state.coinsEarned}`;
   el.btnSumDouble.disabled = state.coinsDoubled || adLock;
-  el.btnSumDouble.innerHTML = state.coinsDoubled ? '<span>2x Coins Claimed</span>' : `${AD_CHIP_HTML}<span>2x Coins Bonus</span>`;
+  el.btnSumDouble.innerHTML = state.coinsDoubled ? '<span>×2 Coins Claimed</span>' : `${AD_CHIP_HTML}<span>×2 Coins Bonus</span>`;
 }

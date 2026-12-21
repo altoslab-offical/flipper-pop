@@ -16,12 +16,23 @@ function resolvePlatform(): BuildPlatform {
 
 function platformSdkPlugin(platform: BuildPlatform): Plugin {
   return {
-    name: 'mochi-match-platform-sdk',
+    name: 'flipper-pop-platform-sdk',
     transformIndexHtml(html) {
       if (platform === 'local') return html;
       return {
         html,
         tags: [{ tag: 'script', attrs: { src: SDK_SCRIPTS[platform] }, injectTo: 'head-prepend' }],
+      };
+    },
+    renderChunk(code) {
+      if (!code.includes('https://threejs.org/') && !code.includes('https://github.com/mrdoob/three.js')) {
+        return null;
+      }
+      return {
+        code: code
+          .replaceAll('https://threejs.org/', 'threejs.org/')
+          .replaceAll('https://github.com/mrdoob/three.js', 'github.com/mrdoob/three.js'),
+        map: null,
       };
     },
   };

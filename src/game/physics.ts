@@ -1,7 +1,10 @@
 import { finalizeSummary } from './boosters';
 import { getDailyDateKey } from './leaderboard';
 import { buildLevelGeometry, DOME_TOP, getLevelSpec, TABLE_H, TABLE_W, WALL_LEFT, WALL_RIGHT } from './levels';
+import { collideSlingshots, createSlingshots, decaySpaceCadetTimers, stepRolloverLanes } from './spaceCadet';
 import type { BallSkinId, Flipper, FlipperInput, FlipperState, GameMode, HelperNode, Pinball } from './types';
+
+export { getMissionRank, ROLLOVER_X, ROLLOVER_Y } from './spaceCadet';
 
 export {
   applyFireball,
@@ -56,6 +59,11 @@ export function createFlipperState(
     totalBlocks: blocks.length,
     brokenBlocks: 0,
     bumpers,
+    slingshots: createSlingshots(),
+    rolloverLanes: [false, false, false],
+    rolloverCooldowns: [0, 0, 0],
+    scoreMultiplier: 1,
+    plungerRecoil: 0,
     helpers,
     balls: [makeMainBall(1)],
     darts: [],
@@ -106,6 +114,7 @@ export function launchBall(state: FlipperState): boolean {
   ball.alive = true;
   state.awaitingLaunch = false;
   state.idleSinceHit = 0;
+  state.plungerRecoil = 1;
   state.events.push({ kind: 'launch' });
   return true;
 }
@@ -169,9 +178,9 @@ function damageBlock(state: FlipperState, blockIdx: number, dmg: number): void {
     state.brokenBlocks += 1;
     state.combo += 1;
     state.maxCombo = Math.max(state.maxCombo, state.combo);
-    state.score += 10 * Math.min(6, state.combo);
+    state.score += 10 * Math.min(6, state.combo) * state.scoreMultiplier;
     if (state.combo >= 5 && state.combo % 5 === 0) {
-      state.feedbackText = `Combo x${state.combo}!`;
+      state.feedbackText = `Combo ×${state.combo}`;
       state.feedbackKind = 'match';
       state.feedbackTimer = 0.85;
     }
@@ -270,7 +279,7 @@ function collideBlocksAndBumpers(state: FlipperState, ball: Pinball): void {
       ball.vx = nx * outSpd;
       ball.vy = ny * outSpd;
       bmp.flash = 0.22;
-      state.score += 15;
+      state.score += 15 * state.scoreMultiplier;
       state.events.push({ kind: 'bumper_hit', x: bmp.x, y: bmp.y });
     }
   }
@@ -369,6 +378,7 @@ export function stepPhysics(state: FlipperState, dt: number, input: FlipperInput
   state.idleSinceHit += clamped;
   for (const b of state.blocks) if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - clamped);
   for (const bmp of state.bumpers) if (bmp.flash > 0) bmp.flash = Math.max(0, bmp.flash - clamped);
+  decaySpaceCadetTimers(state, clamped);
 
   stepFlippers(state, clamped, input);
   if (state.awaitingLaunch) {
@@ -385,11 +395,13 @@ export function stepPhysics(state: FlipperState, dt: number, input: FlipperInput
       ball.x += ball.vx * subDt;
       ball.y += ball.vy * subDt;
       collideWallsAndDome(state, ball);
+      collideSlingshots(state, ball);
       collideFlippers(state, ball);
       collideBlocksAndBumpers(state, ball);
       clampSpeed(ball);
       if (ball.y > DRAIN_Y) ball.alive = false;
     }
+    stepRolloverLanes(state);
   }
 
   for (const ball of state.balls) {

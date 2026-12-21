@@ -7,8 +7,11 @@ import {
   createFlipperState,
   declineRevive,
   doubleEarnedCoins,
+  getMissionRank,
   getRemainingBlocks,
   launchBall,
+  ROLLOVER_X,
+  ROLLOVER_Y,
   SHIELD_LINE_Y,
   stepPhysics,
 } from '../src/game/physics';
@@ -78,5 +81,29 @@ describe('Flipper Pop Physics & Arcade Mechanics', () => {
     expect(state.coinsEarned).toBe(baseCoins * 2);
     expect(doubleEarnedCoins(state)).toBe(false);
     expect(getRemainingBlocks(state)).toBe(state.totalBlocks - 40);
+  });
+
+  it('triggers Space Cadet slingshots, rollover multipliers up to 8x, and mission ranks', () => {
+    const state = createFlipperState('playing', 1);
+    state.awaitingLaunch = false;
+    // Left slingshot kick
+    state.balls = [{ id: 10, x: 85, y: 506, vx: -120, vy: 180, r: 10, isMini: false, trail: [], alive: true }];
+    stepPhysics(state, 1 / 60, { leftHeld: false, rightHeld: false }, 0.1);
+    expect(state.slingshots[0].flash).toBeGreaterThan(0);
+    expect(state.score).toBeGreaterThan(0);
+
+    // 3 rollover lanes double multiplier 1 -> 2 -> 4 -> 8
+    const expectMults = [2, 4, 8];
+    for (const target of expectMults) {
+      for (let i = 0; i < 3; i++) {
+        state.rolloverCooldowns = [0, 0, 0];
+        state.balls = [{ id: 20 + i, x: ROLLOVER_X[i], y: ROLLOVER_Y, vx: 0, vy: -20, r: 10, isMini: false, trail: [], alive: true }];
+        stepPhysics(state, 1 / 60, { leftHeld: false, rightHeld: false }, 0.2);
+      }
+      expect(state.scoreMultiplier).toBe(target);
+    }
+    expect(getMissionRank(0)).toBe('Cadet');
+    expect(getMissionRank(2600)).toBe('Captain');
+    expect(getMissionRank(9000)).toBe('Admiral');
   });
 });

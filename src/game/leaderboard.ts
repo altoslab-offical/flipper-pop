@@ -148,6 +148,11 @@ export function computeDailyLeaderboard(
   });
 
   raw.sort((a, b) => b.clears - a.clears);
+  for (let i = 1; i < raw.length; i++) {
+    if (raw[i].clears >= raw[i - 1].clears) {
+      raw[i].clears = Math.max(10, raw[i - 1].clears - 1);
+    }
+  }
   const topClears = Math.max(1, raw[0].clears);
   const totalClears = raw.reduce((acc, item) => acc + item.clears, 0);
 
