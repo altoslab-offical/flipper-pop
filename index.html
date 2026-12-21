@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d7fd6' stroke='%231e3a5f' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff70b8' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='13.5' cy='13.5' r='2.5' fill='%23fff'/%3E%3C/svg%3E" />
+    <title>Flipper Pop 3D — Space Cadet Pinball</title>
+    <script type="module" crossorigin src="./assets/app-DEocei1d.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DdoUzlsu.css">
+  </head>
+  <body>
+    <div id="app" class="viewport-root">
+      <canvas id="game-canvas" aria-label="Flipper Pop Pinball Board"></canvas>
+
+      <header class="top-hud" aria-label="Game status">
+        <div class="hud-left-group">
+          <div id="coin-pill" class="parchment-pill">
+            <span class="coin-dot" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="7"/><path d="M12 8v8M9.5 10.5h5"/></svg></span>
+            <strong id="hud-coins" class="hud-num">0</strong>
+          </div>
+          <div id="balls-pill" class="parchment-pill balls-pill hidden" aria-label="Balls remaining">
+            <span id="ball-pip-1" class="ball-pip is-on"></span>
+            <span id="ball-pip-2" class="ball-pip is-on"></span>
+            <span id="ball-pip-3" class="ball-pip is-on"></span>
+          </div>
+        </div>
+
+        <div id="progress-pill" class="progress-pill hidden" aria-label="Level clear progress">
+          <div class="progress-top">
+            <span id="hud-stage-name" class="stage-name">Lv 1 · Ruby Heart</span>
+            <span id="hud-pct" class="stage-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="hud-progress-fill" class="progress-fill"></div>
+          </div>
+          <div class="progress-mob-meta">
+            <span id="hud-mob-score" class="stage-score-mob">Score 0 · x1</span>
+            <span id="hud-mob-race" class="stage-race-mob">#2 TW · 9 behind #1</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-leaderboard" class="toy-icon-btn" type="button" aria-label="Region Leaderboard" title="Daily Arcade Ranks">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          </button>
+          <button id="btn-skins" class="toy-icon-btn" type="button" aria-label="Ball Skins" title="Ball Skins">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H13a1.5 1.5 0 0 1 0-3h3.5A4.5 4.5 0 0 0 21 8.5 5.5 5.5 0 0 0 15.5 3H12z"/><circle cx="7.5" cy="10.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="7.5" r="1.1" fill="currentColor" stroke="none"/></svg>
+            <span id="skins-dot" class="notify-dot hidden" aria-hidden="true"></span>
+          </button>
+          <button id="btn-mute" class="toy-icon-btn" type="button" aria-label="Toggle audio" title="Toggle Audio">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="feedback-toast" class="feedback-toast hidden" aria-live="polite">Combo x5</div>
+
+      <!-- Desktop Sidebars (Balanced 3-Column Frame >= 1024px) -->
+      <aside id="desktop-side-controls" class="desktop-wing desktop-wing--left hidden" aria-label="Controls guide">
+        <span class="wing-title">Arcade Controls</span>
+        <div class="ctrl-row"><kbd>A / D</kbd><span>Flippers</span></div>
+        <div class="ctrl-row"><kbd>Space</kbd><span>Launch Ball</span></div>
+        <div class="ctrl-row"><kbd>1-3</kbd><span>Boosters</span></div>
+        <div class="wing-divider"></div>
+        <div class="wing-stat"><span>Rank</span><strong id="side-rank">Cadet</strong></div>
+        <div class="wing-stat"><span>Multiplier</span><strong id="side-mult">×1</strong></div>
+        <div class="wing-stat"><span>Score</span><strong id="side-score">0</strong></div>
+        <div class="wing-stat"><span>Best Combo</span><strong id="side-combo">×1</strong></div>
+      </aside>
+
+      <aside id="desktop-side-lb" class="desktop-wing desktop-wing--right hidden" aria-label="Live Region Race">
+        <div class="wing-head">
+          <span class="wing-title">Region Race</span>
+          <span id="side-lb-rate" class="scarcity-pill">3.1%</span>
+        </div>
+        <div id="side-lb-rows" class="side-lb-rows"></div>
+        <span id="side-lb-reset" class="side-lb-reset">Resets 12:00:00</span>
+      </aside>
+
+      <!-- Attract Mode -->
+      <div id="attract-top" class="attract-top" aria-label="Flipper Pop title">
+        <div class="emblem-crest">
+          <h1 class="brand-title">FLIPPER POP 3D</h1>
+          <div class="emblem-meta">
+            <span id="attract-rate-pill" class="scarcity-pill">3.1% CLEAR TODAY</span>
+            <span id="attract-reset-timer" class="reset-pill">Resets 12:00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <section id="attract-bottom" class="attract-bottom" aria-label="Start game and daily ranks">
+        <div class="attract-lb-card">
+          <div class="attract-lb-head">
+            <span class="attract-lb-title">Today's Arcade Race</span>
+            <button id="btn-attract-region" class="region-chip" type="button">TW · Taiwan ▾</button>
+          </div>
+          <div id="attract-lb-rows" class="attract-lb-rows"></div>
+        </div>
+        <div class="attract-actions">
+          <button id="btn-play" class="toy-btn toy-btn--emerald toy-btn--lg" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span id="btn-play-label">Play Level 1</span>
+          </button>
+          <button id="btn-attract-ranks" class="toy-btn toy-btn--gold" type="button">Ranks</button>
+        </div>
+      </section>
+
+      <!-- Bottom 3 Colorful Toy-3D Boosters -->
+      <aside id="booster-dock" class="booster-dock hidden" aria-label="Boosters">
+        <button id="btn-multiball" class="booster-btn booster-btn--sky" type="button" title="Spawn 2 extra pinballs (Key 1)">
+          <span class="booster-key" aria-hidden="true">1</span>
+          <span class="booster-text">
+            <span class="booster-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="7" cy="15" r="4"/><circle cx="17" cy="15" r="4"/><circle cx="12" cy="7" r="4"/></svg>×3 Balls</span>
+            <span id="badge-multiball" class="booster-badge is-free">1 free</span>
+          </span>
+        </button>
+        <button id="btn-fireball" class="booster-btn booster-btn--gold" type="button" title="Pierce all pixels for 8s (Key 2)">
+          <span class="booster-key" aria-hidden="true">2</span>
+          <span class="booster-text">
+            <span class="booster-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.5 4-2 6-2 9a4 4 0 0 0 8 0c0-2-1-3.5-2-5 3 2 5 5.5 5 8.5A9 9 0 0 1 3 14c0-4 2.5-7.5 6-10-.5 2 1 3.5 3-2z"/></svg>Fireball</span>
+            <span id="badge-fireball" class="booster-badge is-free">1 free</span>
+          </span>
+        </button>
+        <button id="btn-shield" class="booster-btn booster-btn--green" type="button" title="Block drain for 10s (Key 3)">
+          <span class="booster-key" aria-hidden="true">3</span>
+          <span class="booster-text">
+            <span class="booster-label"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z"/></svg>Shield</span>
+            <span id="badge-shield" class="booster-badge is-free">1 free</span>
+          </span>
+        </button>
+      </aside>
+
+      <!-- Cream-Parchment Modal Overlay Cards -->
+      <div id="overlay-layer" class="overlay-layer hidden" role="dialog" aria-modal="true" aria-label="Game menu">
+        <section id="card-revive" class="parchment-card hidden">
+          <span id="revive-tag" class="card-tag tag-warn">Out of Balls</span>
+          <h2 id="revive-title" class="card-title">Keep This Run Alive</h2>
+          <p id="revive-social" class="social-proof-line">You beat 74% of today's players</p>
+          <div class="sum-grid">
+            <div class="sum-box"><span>Cleared</span><strong id="revive-pct-stat">0%</strong></div>
+            <div class="sum-box"><span>Score</span><strong id="revive-score">0</strong></div>
+            <div class="sum-box"><span>Left</span><strong id="revive-left">12</strong></div>
+          </div>
+          <div class="timer-row"><div class="timer-track" aria-hidden="true"><div id="revive-timer-fill" class="timer-fill"></div></div><span id="revive-timer-sec" class="timer-sec">6s</span></div>
+          <div class="card-actions">
+            <button id="btn-revive-ad" class="toy-btn toy-btn--emerald btn-full" type="button">
+              <span class="ad-chip-high"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>AD</span>
+              <span>+2 Balls &amp; Shield</span>
+            </button>
+            <button id="btn-revive-skip" class="btn-ghost-wood btn-full" type="button">Give Up</button>
+          </div>
+        </section>
+
+        <section id="card-level-clear" class="parchment-card hidden">
+          <div class="clear-trophy-crest" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="#fde047" stroke="#78350f" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <span class="card-tag tag-gold" style="align-self:center">Mosaic Shattered</span>
+          <h2 id="clear-title" class="card-title" style="text-align:center">Level 1 Clear</h2>
+          <p id="clear-hook" class="social-proof-line" style="text-align:center">Next: Candy Cross</p>
+          <div id="clear-region-badge" class="region-gain-banner">+1 for Taiwan (#3)</div>
+          <div class="sum-grid">
+            <div class="sum-box"><span>Pixels</span><strong id="clear-pixels">60</strong></div>
+            <div class="sum-box"><span>Combo</span><strong id="clear-combo">x8</strong></div>
+            <div class="sum-box"><span>Score</span><strong id="clear-score">980</strong></div>
+          </div>
+          <div class="coins-banner"><span class="coins-banner-label"><span class="coin-dot coin-dot--sm" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><circle cx="12" cy="12" r="7"/></svg></span>Coins Reward</span><strong id="clear-coins">+40</strong></div>
+          <div class="card-actions">
+            <button id="btn-clear-double" class="toy-btn toy-btn--gold btn-full" type="button">
+              <span class="ad-chip-high"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>AD</span>
+              <span>×2 Coins Bonus</span>
+            </button>
+            <button id="btn-next-level" class="toy-btn toy-btn--emerald btn-full" type="button">Next Mosaic</button>
+          </div>
+        </section>
+
+        <section id="card-summary" class="parchment-card hidden">
+          <span class="card-tag">Round Report</span>
+          <h2 id="sum-title" class="card-title">So Close</h2>
+          <p id="sum-social" class="social-proof-line">You beat 52% of today's players</p>
+          <div class="sum-grid">
+            <div class="sum-box"><span>Cleared</span><strong id="sum-pct">0%</strong></div>
+            <div class="sum-box"><span>Best</span><strong id="sum-best">0</strong></div>
+            <div class="sum-box"><span>Pixels</span><strong id="sum-pixels">0</strong></div>
+          </div>
+          <div class="coins-banner"><span>Coins Earned</span><strong id="sum-coins">+0</strong></div>
+          <div class="card-actions">
+            <button id="btn-sum-double" class="toy-btn toy-btn--gold btn-full" type="button">
+              <span class="ad-chip-high"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>AD</span>
+              <span>×2 Coins Bonus</span>
+            </button>
+            <button id="btn-retry" class="toy-btn toy-btn--emerald btn-full" type="button">Try Again</button>
+            <button id="btn-sum-ranks" class="btn-ghost-wood btn-full" type="button">View Region Leaderboard</button>
+          </div>
+        </section>
+
+        <section id="card-leaderboard" class="parchment-card parchment-card--wide hidden">
+          <div class="card-head-row">
+            <div>
+              <span class="card-tag tag-gold">Daily Arcade Race</span>
+              <h2 class="card-title">Global Pinball Ranks</h2>
+            </div>
+            <div class="modal-head-right">
+              <div class="coins-chip reset-chip"><span>Resets</span><strong id="lb-reset-clock">12:00:00</strong></div>
+              <button id="btn-lb-x" class="modal-close-x" type="button" aria-label="Close leaderboard">&times;</button>
+            </div>
+          </div>
+          <div class="lb-meta-bar">
+            <span id="lb-rate-text" class="lb-meta-note">Clear Rate: 3.1%</span>
+            <label class="region-select-wrap">
+              <span class="sr-only">Your region</span>
+              <select id="select-region" class="region-select" aria-label="Choose your region"></select>
+              <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </label>
+          </div>
+          <div class="lb-list-wrap"><div id="lb-full-list" class="lb-full-list"></div></div>
+          <span class="lb-scroll-hint">Scroll to see all 12 regions</span>
+          <button id="btn-lb-close" class="toy-btn toy-btn--emerald btn-full" type="button">Back to Table</button>
+        </section>
+
+        <section id="card-skins" class="parchment-card parchment-card--wide hidden">
+          <div class="card-head-row">
+            <div>
+              <span class="card-tag tag-gold">Closet</span>
+              <h2 class="card-title">Pinball Skins</h2>
+            </div>
+            <div class="modal-head-right">
+              <div class="coins-chip"><span>Coins</span><strong id="skins-coins">0</strong></div>
+              <button id="btn-skins-x" class="modal-close-x" type="button" aria-label="Close skins">&times;</button>
+            </div>
+          </div>
+          <div id="skins-list" class="skins-list"></div>
+          <button id="btn-skins-close" class="toy-btn toy-btn--emerald btn-full" type="button">Done</button>
+        </section>
+
+        <section id="card-mock-ad" class="parchment-card hidden">
+          <span class="card-tag tag-gold">Sponsored Break</span>
+          <h2 class="card-title">Reward Ready</h2>
+          <p id="mock-ad-label" class="social-proof-line">Applying bonus...</p>
+          <div class="timer-track"><div id="mock-ad-fill" class="ad-fill"></div></div>
+        </section>
+      </div>
+    </div>
+  </body>
+</html>
